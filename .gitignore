@@ -15,3 +15,10 @@ api_server.log
 .claude/
 .vscode/
 .idea/
+
+# Environment & Artefak Model Hasil Ekspor Colab (Cell 7)
+.env
+model_cnn_kentang.keras
+model_svm_kentang.pkl
+scaler_svm.pkl
+class_names.json
