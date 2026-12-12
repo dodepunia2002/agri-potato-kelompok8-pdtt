@@ -1,0 +1,17 @@
+# Python & Virtual Environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Log & Sistem macOS
+api_server.log
+*.log
+.DS_Store
+
+# Folder Agent / IDE Lokal
+.agents/
+.claude/
+.vscode/
+.idea/

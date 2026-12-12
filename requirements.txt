@@ -1,0 +1,24 @@
+# Backend REST API & Validasi
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+python-multipart>=0.0.20
+
+# Basis Data NoSQL MongoDB
+pymongo>=4.10.0
+
+# Antarmuka Web & Visualisasi Dashboard
+streamlit>=1.41.0
+requests>=2.32.0
+plotly>=5.24.0
+
+# Pengolahan Citra, Ekstraksi Fitur & Machine Learning / Deep Learning
+tensorflow>=2.18.0
+scikit-learn>=1.6.0
+scikit-image>=0.25.0
+opencv-python-headless>=4.10.0
+numpy>=2.0.0
+pandas>=2.2.0
+pillow>=11.0.0
+joblib>=1.4.0
+matplotlib>=3.9.0
+seaborn>=0.13.0
