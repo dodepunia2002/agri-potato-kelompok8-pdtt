@@ -266,10 +266,17 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+RAW_ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "*").strip()
+ALLOWED_ORIGINS: List[str] = (
+    ["*"]
+    if RAW_ALLOWED_ORIGINS == "*" or not RAW_ALLOWED_ORIGINS
+    else [origin.strip() for origin in RAW_ALLOWED_ORIGINS.split(",") if origin.strip()]
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=ALLOWED_ORIGINS != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
