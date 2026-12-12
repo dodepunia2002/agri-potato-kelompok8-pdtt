@@ -7,17 +7,22 @@ Solusi *end-to-end* pengolahan data tidak terstruktur (citra daun kentang) denga
 ## Struktur File Proyek
 
 ```text
-pdtt-kasus5-kentang/
-├── PDTT_Kasus5_Kentang.ipynb   # Notebook Google Colab (Cell 1–7: dataset, preprocessing, HSV, SVM, CNN, perbandingan, ekspor)
+agri-potato-kelompok8-pdtt/
+├── .gitignore                  # Mengabaikan venv, log, .env, dan artefak biner hasil ekspor Colab
+├── .streamlit/
+│   └── config.toml             # Konfigurasi tema minimalis antarmuka Agri Potato
+├── PDTT_Kasus5_Kentang.ipynb   # Notebook Colab (Cell 1–7, Cell 4B Tuning SVM, Cell 6B Error Analysis)
 ├── database.py                 # Koneksi MongoDB, 2 koleksi, seeder 60 data historis Subak Bali, & aggregation pipeline
-├── api.py                      # REST API FastAPI (middleware logging, validasi MIME/ukuran, 3 endpoint utama)
-├── app.py                      # Antarmuka web & dashboard Streamlit (terhubung ke api.py via requests)
+├── api.py                      # REST API FastAPI (middleware logging, CORS via ALLOWED_ORIGINS, validasi, 3 endpoint)
+├── app.py                      # Antarmuka web & dashboard Streamlit Agri Potato (terhubung ke api.py via requests)
 ├── requirements.txt            # Daftar dependensi Python
-├── README.md                   # Panduan instalasi & Rencana Pemeliharaan Sistem (Bab 7)
-├── model_cnn_kentang.keras     # (Hasil ekspor Cell 7 Colab)
-├── model_svm_kentang.pkl       # (Hasil ekspor Cell 7 Colab)
-├── scaler_svm.pkl              # (Hasil ekspor Cell 7 Colab)
-└── class_names.json            # (Hasil ekspor Cell 7 Colab)
+├── readme.md                   # Panduan instalasi & Rencana Pemeliharaan Sistem (Bab 7)
+│
+├── # Artefak hasil ekspor Cell 7 Colab (diabaikan oleh .gitignore, unduh & letakkan lokal saat menjalankan API):
+├── model_cnn_kentang.keras
+├── model_svm_kentang.pkl
+├── scaler_svm.pkl
+└── class_names.json
 ```
 
 ## Sumber & Lisensi Dataset
