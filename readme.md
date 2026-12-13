@@ -1,4 +1,4 @@
-# Sistem Deteksi Penyakit Daun Kentang — Subak & Kelompok Tani Bali (PDTT Kasus 5)
+# Sistem Deteksi Penyakit Daun Kentang  Subak & Kelompok Tani Bali (PDTT Kasus 5)
 
 Solusi *end-to-end* pengolahan data tidak terstruktur (citra daun kentang) dengan arsitektur:
 
