@@ -1,5 +1,5 @@
 """
-app.py — Antarmuka Web & Dashboard Pemantauan Penyakit Daun Kentang (Streamlit)
+app.py: Antarmuka Web & Dashboard Pemantauan Penyakit Daun Kentang (Streamlit)
 Terhubung ke REST API FastAPI (api.py) melalui library `requests`
 (tanpa memuat model secara lokal di frontend).
 """
@@ -22,7 +22,7 @@ from PIL import Image
 # KONFIGURASI HALAMAN & ENDPOINT API
 # ==============================================================================
 st.set_page_config(
-    page_title="Agri Potato — Pemantauan Penyakit Daun Kentang",
+    page_title="Agri Potato: Pemantauan Penyakit Daun Kentang",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -49,7 +49,7 @@ DISEASE_COLORS: Dict[str, str] = {
 }
 
 # ==============================================================================
-# CUSTOM CSS — MINIMALIS, RAPI & PROFESIONAL
+# CUSTOM CSS: MINIMALIS, RAPI & PROFESIONAL
 # ==============================================================================
 st.markdown(
     """
@@ -88,9 +88,11 @@ st.markdown(
             color: #52655A;
         }
         div[data-testid="stMetricValue"] {
-            font-size: 1.35rem;
+            font-size: 1.15rem;
             font-weight: 700;
             color: #1A2E22;
+            white-space: normal;
+            line-height: 1.25;
         }
         .sidebar-brand {
             padding-bottom: 0.75rem;
@@ -275,7 +277,7 @@ with st.sidebar:
         """
         <div class="sidebar-brand">
             <h2>Agri Potato</h2>
-            <p>Pemantauan Penyakit Daun Kentang — Subak Bali</p>
+            <p>Pemantauan Penyakit Daun Kentang Subak Bali</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -362,7 +364,7 @@ def render_detection_page() -> None:
             submit_btn = st.button(
                 "Jalankan Deteksi",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
                 disabled=uploaded_file is None,
             )
 
@@ -370,12 +372,15 @@ def render_detection_page() -> None:
         with st.container(border=True):
             st.markdown('<div class="section-heading">Pratinjau Citra</div>', unsafe_allow_html=True)
             if uploaded_file is not None:
-                img_orig = Image.open(uploaded_file)
-                st.image(
-                    img_orig,
-                    caption=f"{uploaded_file.name} ({img_orig.width}x{img_orig.height} px)",
-                    use_container_width=True,
-                )
+                try:
+                    img_orig = Image.open(uploaded_file)
+                    st.image(
+                        img_orig,
+                        caption=f"{uploaded_file.name} ({img_orig.width}x{img_orig.height} px)",
+                        width="stretch",
+                    )
+                except Exception:
+                    st.error("File gambar tidak dapat dibaca sebagai pratinjau. Pastikan berkas JPG atau PNG tidak rusak.")
             else:
                 st.markdown(
                     """
@@ -454,7 +459,7 @@ def render_detection_page() -> None:
                 st.image(
                     Image.open(io.BytesIO(img_bytes)),
                     caption=f"Citra Asli ({result['resolusi_asli']} px, {result['ukuran_kb']} KB)",
-                    use_container_width=True,
+                    width="stretch",
                 )
             with vis_col2:
                 seg_bytes = base64.b64decode(result["segmented_image_base64"])
@@ -462,7 +467,7 @@ def render_detection_page() -> None:
                 st.image(
                     seg_img,
                     caption=f"Overlay Area Terinfeksi ({result['persentase_bercak']:.2f}% luas daun)",
-                    use_container_width=True,
+                    width="stretch",
                 )
 
         res_col1, res_col2 = st.columns([1, 1.15], gap="large")
@@ -478,20 +483,23 @@ def render_detection_page() -> None:
                     }
                 ).sort_values("Probabilitas (%)", ascending=True)
 
-                fig_prob = px.bar(
-                    df_prob,
-                    x="Probabilitas (%)",
-                    y="Kelas Penyakit",
-                    orientation="h",
-                    text="Probabilitas (%)",
-                    color="Kelas Penyakit",
-                    color_discrete_map=DISEASE_COLORS,
-                    range_x=[0, 114],
-                )
-                fig_prob.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
-                _style_chart(fig_prob, height=280, show_legend=False)
-                fig_prob.update_yaxes(title_text="")
-                st.plotly_chart(fig_prob, use_container_width=True)
+                if not df_prob.empty:
+                    fig_prob = px.bar(
+                        df_prob,
+                        x="Probabilitas (%)",
+                        y="Kelas Penyakit",
+                        orientation="h",
+                        text="Probabilitas (%)",
+                        color="Kelas Penyakit",
+                        color_discrete_map=DISEASE_COLORS,
+                        range_x=[0, 114],
+                    )
+                    fig_prob.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+                    _style_chart(fig_prob, height=280, show_legend=False)
+                    fig_prob.update_yaxes(title_text="")
+                    st.plotly_chart(fig_prob, width="stretch")
+                else:
+                    st.info("Data probabilitas kelas belum tersedia.")
 
         with res_col2:
             with st.container(border=True):
@@ -537,7 +545,7 @@ def render_dashboard_page() -> None:
             unsafe_allow_html=True,
         )
     with btn_col:
-        if st.button("Muat Ulang Data", use_container_width=True):
+        if st.button("Muat Ulang Data", width="stretch"):
             st.rerun()
 
     try:
@@ -598,7 +606,7 @@ def render_dashboard_page() -> None:
                 fig_tren.update_traces(line=dict(width=2.3), marker=dict(size=7))
                 fig_tren.update_layout(hovermode="x unified")
                 _style_chart(fig_tren, height=330, show_legend=True)
-                st.plotly_chart(fig_tren, use_container_width=True)
+                st.plotly_chart(fig_tren, width="stretch")
             else:
                 st.info("Belum ada data tren bulanan.")
 
@@ -621,7 +629,7 @@ def render_dashboard_page() -> None:
                     marker=dict(line=dict(color="#FFFFFF", width=2)),
                 )
                 _style_chart(fig_donut, height=330, show_legend=True)
-                st.plotly_chart(fig_donut, use_container_width=True)
+                st.plotly_chart(fig_donut, width="stretch")
             else:
                 st.info("Belum ada data proporsi penyakit.")
 
@@ -657,7 +665,7 @@ def render_dashboard_page() -> None:
             )
             fig_wil.update_traces(textposition="outside")
             _style_chart(fig_wil, height=350, show_legend=True)
-            st.plotly_chart(fig_wil, use_container_width=True)
+            st.plotly_chart(fig_wil, width="stretch")
         else:
             st.info("Belum ada data distribusi wilayah.")
 
@@ -731,7 +739,7 @@ def render_dashboard_page() -> None:
             )
             st.dataframe(
                 df_view,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 column_config={
                     "Keyakinan (%)": st.column_config.ProgressColumn(

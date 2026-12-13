@@ -1,5 +1,5 @@
 """
-database.py — Modul Basis Data NoSQL MongoDB
+database.py: Modul Basis Data NoSQL MongoDB
 Proyek: Deteksi Penyakit Daun Kentang (Kasus 5) untuk Subak/Kelompok Tani di Bali
 Mata Kuliah: Pengolahan Data Tidak Terstruktur (PDTT)
 """
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import random
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
@@ -44,7 +45,7 @@ PENYAKIT_INFO: Dict[str, Dict[str, Any]] = {
         "nama_penyakit": "Hawar Daun (Late Blight)",
         "rekomendasi": [
             "SEGERA isolasi dan musnahkan tanaman/daun yang terinfeksi berat Phytophthora infestans (jangan dijadikan kompos) untuk mencegah penularan cepat saat kabut/hujan.",
-            "Semprotkan fungisida sistemik dan protektan (bahan aktif metalaksil-M, simoksanil, atau dimetomorf) secara bergilir setiap 5–7 hari pada kondisi lembap.",
+            "Semprotkan fungisida sistemik dan protektan (bahan aktif metalaksil-M, simoksanil, atau dimetomorf) secara bergilir setiap 5 hingga 7 hari pada kondisi lembap.",
             "Perbaiki drainase bedengan sawah/ladang subak agar air tidak menggenang di sekitar perakaran.",
             "Laporkan peningkatan kasus ke PPL (Penyuluh Pertanian Lapangan) setempat untuk koordinasi pengendalian serentak satu hamparan subak.",
         ],
@@ -259,9 +260,10 @@ def get_records(
     if wilayah and wilayah.strip() and wilayah.lower() != "semua":
         match_stage["input_meta.wilayah_subak"] = wilayah.strip()
     if penyakit and penyakit.strip() and penyakit.lower() != "semua":
+        safe_penyakit = re.escape(penyakit.strip())
         match_stage["$or"] = [
             {"kelas_prediksi": penyakit.strip()},
-            {"nama_penyakit": {"$regex": penyakit.strip(), "$options": "i"}},
+            {"nama_penyakit": {"$regex": safe_penyakit, "$options": "i"}},
         ]
 
     if match_stage:

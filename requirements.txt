@@ -22,3 +22,7 @@ pillow>=11.0.0
 joblib>=1.4.0
 matplotlib>=3.9.0
 seaborn>=0.13.0
+
+# Pengujian Otomatis API
+pytest>=8.3.0
+httpx>=0.28.0

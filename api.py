@@ -1,5 +1,5 @@
 """
-api.py — REST API FastAPI untuk Deteksi Penyakit Daun Kentang (Kasus 5)
+api.py: REST API FastAPI untuk Deteksi Penyakit Daun Kentang (Kasus 5)
 Arsitektur: Upload Citra -> Validasi -> Segmentasi HSV -> Inferensi CNN/SVM -> MongoDB -> JSON
 """
 
@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import json
 import logging
+from logging.handlers import RotatingFileHandler
 import os
 import time
 from contextlib import asynccontextmanager
@@ -43,7 +44,12 @@ if not logger.handlers:
     formatter = logging.Formatter(
         "%(asctime)s | %(levelname)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S"
     )
-    file_handler = logging.FileHandler(LOG_FILE, encoding="utf-8")
+    file_handler = RotatingFileHandler(
+        LOG_FILE,
+        maxBytes=10 * 1024 * 1024,
+        backupCount=7,
+        encoding="utf-8",
+    )
     file_handler.setFormatter(formatter)
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(formatter)
@@ -256,7 +262,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="API Deteksi Penyakit Daun Kentang — Subak Bali (PDTT Kasus 5)",
+    title="API Deteksi Penyakit Daun Kentang Subak Bali (PDTT Kasus 5)",
     description=(
         "REST API end-to-end berbasis FastAPI untuk segmentasi area infeksi HSV, "
         "klasifikasi CNN MobileNetV2 & SVM (Warna + Tekstur GLCM), serta penyimpanan "
@@ -365,12 +371,28 @@ async def predict_disease(
             detail="File tidak dapat dibaca sebagai citra JPEG/PNG yang valid (corrupt atau bukan gambar).",
         )
 
-    # 4. Validasi model_type
+    # 4. Validasi model_type, wilayah_subak, dan format tanggal (YYYY-MM-DD)
     model_choice = model_type.strip().lower()
     if model_choice not in {"cnn", "svm"}:
         raise HTTPException(
             status_code=400,
             detail="Parameter model_type harus bernilai 'cnn' atau 'svm'.",
+        )
+
+    wilayah_clean = wilayah_subak.strip()
+    if not wilayah_clean:
+        raise HTTPException(
+            status_code=400,
+            detail="Parameter wilayah_subak tidak boleh kosong.",
+        )
+
+    tanggal_clean = tanggal.strip()
+    try:
+        date.fromisoformat(tanggal_clean)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Format tanggal tidak valid. Gunakan format ISO YYYY-MM-DD (contoh: 2026-12-13).",
         )
 
     height, width = image_bgr.shape[:2]
@@ -442,8 +464,8 @@ async def predict_disease(
     try:
         saved_ids = save_prediction_record(
             nama_file=file.filename or "upload_daun.jpg",
-            wilayah_subak=wilayah_subak.strip(),
-            tanggal_input=tanggal.strip(),
+            wilayah_subak=wilayah_clean,
+            tanggal_input=tanggal_clean,
             resolusi_asli=resolusi_asli,
             ukuran_kb=ukuran_kb,
             algoritma_model=algoritma_label,
@@ -465,8 +487,8 @@ async def predict_disease(
         "input_id": saved_ids["input_id"],
         "prediction_id": saved_ids["prediction_id"],
         "nama_file": file.filename or "upload_daun.jpg",
-        "wilayah_subak": wilayah_subak.strip(),
-        "tanggal_input": tanggal.strip(),
+        "wilayah_subak": wilayah_clean,
+        "tanggal_input": tanggal_clean,
         "resolusi_asli": resolusi_asli,
         "ukuran_kb": ukuran_kb,
         "algoritma_model": algoritma_label,

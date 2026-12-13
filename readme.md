@@ -8,13 +8,16 @@ Solusi *end-to-end* pengolahan data tidak terstruktur (citra daun kentang) denga
 
 ```text
 agri-potato-kelompok8-pdtt/
+├── .env.example                # Template variabel lingkungan (MONGO_URI, ALLOWED_ORIGINS, API_BASE_URL)
 ├── .gitignore                  # Mengabaikan venv, log, .env, dan artefak biner hasil ekspor Colab
 ├── .streamlit/
 │   └── config.toml             # Konfigurasi tema minimalis antarmuka Agri Potato
 ├── PDTT_Kasus5_Kentang.ipynb   # Notebook Colab (Cell 1–7, Cell 4B Tuning SVM, Cell 6B Error Analysis)
 ├── database.py                 # Koneksi MongoDB, 2 koleksi, seeder 60 data historis Subak Bali, & aggregation pipeline
-├── api.py                      # REST API FastAPI (middleware logging, CORS via ALLOWED_ORIGINS, validasi, 3 endpoint)
+├── api.py                      # REST API FastAPI (RotatingFileHandler, CORS, validasi tanggal/MIME, 4 endpoint)
 ├── app.py                      # Antarmuka web & dashboard Streamlit Agri Potato (terhubung ke api.py via requests)
+├── tests/
+│   └── test_api.py             # Suite pengujian otomatis pytest untuk REST API, fitur 113-D, & segmentasi HSV
 ├── requirements.txt            # Daftar dependensi Python
 ├── readme.md                   # Panduan instalasi & Rencana Pemeliharaan Sistem (Bab 7)
 │
@@ -93,6 +96,11 @@ Dokumentasi interaktif Swagger UI tersedia di `http://127.0.0.1:8000/docs`.
 streamlit run app.py
 ```
 Aplikasi web & dashboard terbuka di `http://localhost:8501`.
+
+### 6. Jalankan Pengujian Otomatis (`pytest`)
+```bash
+pytest -v tests/
+```
 
 ---
 
